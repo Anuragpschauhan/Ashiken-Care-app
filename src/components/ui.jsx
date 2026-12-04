@@ -190,3 +190,31 @@ export function ScoreTile({ value, label, status = "brand", progress, statusLabe
     </div>
   );
 }
+
+/* ---------- avatars ----------
+   Initials in a coloured circle with a small role badge, so people are easy to
+   tell apart at a glance. */
+const AVATAR_TONES = {
+  admin: "bg-brand text-white",
+  supervisor: "bg-brand-logo text-white",
+  user: "bg-accent text-neutral-900",
+};
+export function initials(name, email) {
+  const src = (name || "").trim() || (email || "?").split("@")[0];
+  const parts = src.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w[0] || ""));
+  return ((parts[0] || "?")[0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+}
+export function Avatar({ name, email, role = "supervisor", size = 48, badge: Badge, muted = false }) {
+  return (
+    <div className="relative flex-shrink-0" style={{ width: size, height: size }}>
+      <div className={"w-full h-full rounded-full flex items-center justify-center font-bold ring-4 ring-white " + (muted ? "bg-neutral-300 text-neutral-600" : AVATAR_TONES[role] || AVATAR_TONES.supervisor)}
+        style={{ fontSize: size * 0.34, paddingRight: Badge ? size * 0.04 : 0 }} aria-hidden="true">{initials(name, email)}</div>
+      {Badge && (
+        <span className="absolute rounded-full bg-white flex items-center justify-center shadow-sm" aria-hidden="true"
+          style={{ width: Math.round(size * 0.36), height: Math.round(size * 0.36), right: -Math.round(size * 0.1), bottom: -Math.round(size * 0.06) }}>
+          <Badge size={Math.round(size * 0.22)} className="text-brand" strokeWidth={2.5} />
+        </span>
+      )}
+    </div>
+  );
+}
