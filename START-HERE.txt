@@ -1,0 +1,42 @@
+ASHIKEN CARE - START HERE
+=========================
+This folder is the complete, latest app: Care Coaches + general users + admin.
+Use ONLY this folder from now on.
+
+1. PUT THE FOLDER IN A SIMPLE PLACE
+   Move this "ashiken-care-app" folder to  C:\Ashiken\ashiken-care-app
+   (not inside Downloads, OneDrive or another zip folder).
+
+2. OPEN IT IN VS CODE
+   VS Code -> File -> Open Folder -> C:\Ashiken\ashiken-care-app
+   Then Terminal -> New Terminal.
+
+3. FILL IN .env  (the file is already here - you only change 2 lines)
+   Supabase -> your project -> Project Settings -> API Keys / Data API:
+     Line 1: VITE_SUPABASE_URL=https://xxxx.supabase.co   (nothing after .co)
+     Line 2: VITE_SUPABASE_ANON_KEY=sb_publishable_...  or the long eyJ... key
+   NEVER use the "secret" / "service_role" key.
+   Also set VITE_SUPPORT_EMAIL, and VITE_PUBLIC_WEB_URL = your Netlify address.
+   Save (Ctrl+S).
+
+4. INSTALL (once)
+   npm install
+
+5. RUN ON YOUR LAPTOP
+   npm run dev      -> Ctrl+click http://localhost:5173
+
+6. DATABASE UPDATE (once, if you haven't already)
+   Supabase -> SQL Editor -> New query -> paste the whole file
+   supabase\migrations\002_care_coaches_and_general_users.sql -> Run.
+   Safe to run again; your data is not touched.
+
+7. WEBSITE (Netlify)
+   npm run build    -> drag the "dist" folder into Netlify -> your project -> Deploys
+
+8. ANDROID APP
+   npm run android:sync
+   npm run android:open      (Android Studio opens; if asked, choose "Use JVM 21")
+   Build -> Build App Bundle(s) / APK(s) -> Build APK(s)
+   File: android\app\build\outputs\apk\debug\app-debug.apk  -> share on WhatsApp as a Document
+
+More detail: SETUP.md (setup) and ARCHITECTURE.md (how it all works).

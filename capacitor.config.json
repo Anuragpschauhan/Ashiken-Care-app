@@ -1,0 +1,6 @@
+{
+  "appId": "org.ashiken.care",
+  "appName": "Ashiken Care",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false }
+}

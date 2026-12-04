@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ashiken Care</string>
+    <string name="title_activity_main">Ashiken Care</string>
+    <string name="package_name">org.ashiken.care</string>
+    <string name="custom_url_scheme">org.ashiken.care</string>
+</resources>

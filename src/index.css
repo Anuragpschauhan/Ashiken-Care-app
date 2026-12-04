@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body { font-family: ui-sans-serif, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+body { background: #fafaf9; padding-bottom: env(safe-area-inset-bottom); }
+.safe-top { padding-top: env(safe-area-inset-top); }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 4px; }
+
+.print-only { display: none; }
+/* PDF export on Android renders the plan with this class instead of print CSS */
+.pdf-mode .print-only { display: block !important; }
+.pdf-mode .no-print { display: none !important; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white !important; }
+  .print-page { page-break-after: always; }
+  .print-page:last-child { page-break-after: auto; }
+  .print-only { display: block !important; }
+  a.video-link, .print-only a { color: #2F6B5E !important; text-decoration: underline !important; }
+  .avoid-break { break-inside: avoid; page-break-inside: avoid; }
+}
