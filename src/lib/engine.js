@@ -61,9 +61,10 @@ export function isEligibleForWarmup(ex, level) {
 }
 
 export const REGION_COLOR = {
-  "Lower Body": { bg: "#EAF2EA", text: "#3F6B48", ring: "#BBD6BE", solid: "#5C8A63" },
+  // Lower Body and Core use the Ashiken brand teal and orange.
+  "Lower Body": { bg: "#E3F3F5", text: "#0B6570", ring: "#A9D9DF", solid: "#149CAC" },
   "Upper Body": { bg: "#E9F0F6", text: "#3A5D78", ring: "#BFD6E6", solid: "#547C99" },
-  "Core": { bg: "#FBF0E3", text: "#8A5A22", ring: "#EBCFA6", solid: "#B5762E" },
+  "Core": { bg: "#FEF3E2", text: "#8A5300", ring: "#F5CD8E", solid: "#F8A424" },
 };
 export const WARMUP_COLOR = { bg: "#FBF6DE", text: "#8A7A1E", ring: "#EDE2A6", solid: "#B5A22E" };
 export const TIER_COLOR = {

@@ -103,6 +103,22 @@ export async function updatePlan(plan) {
   const r = db.plans.find((p) => p.id === plan.id); if (!canSenior(r.senior_id)) throw new Error("not allowed");
   r.day_plans = plan.dayPlans; r.settings = plan.settings; window.__planSaves = (window.__planSaves || 0) + 1; return delay(toPlan(r));
 }
+// Saved plans: frozen, date-stamped copies (mirrors src/lib/api.js).
+db.saved_plans = [];
+export async function listSavedPlans(sid) {
+  if (!canSenior(sid)) throw new Error("not allowed");
+  return delay(db.saved_plans.filter((r) => r.seniorId === sid).sort((a, b) => b.savedAt.localeCompare(a.savedAt))
+    .map(({ id, savedAt, savedByName, note, settings }) => ({ id, savedAt, savedByName, note, settings })));
+}
+export async function getSavedPlan(id) { return delay(structuredClone(db.saved_plans.find((r) => r.id === id) || null)); }
+export async function savePlan(sid, plan, note) {
+  if (!canSenior(sid)) throw new Error("not allowed");
+  const { savedAsId, savedAt, edited, id: _id, ...rest } = structuredClone(plan);
+  const r = { ...rest, id: uid(), seniorId: sid, sourcePlanId: plan.id || null, note: note || null,
+              savedAt: now(), savedByName: me().full_name, isSavedCopy: true };
+  db.saved_plans.push(r); return delay(structuredClone(r));
+}
+export async function deleteSavedPlan(id) { db.saved_plans = db.saved_plans.filter((r) => r.id !== id); }
 export async function listSessions(sid) { return delay(db.sessions.filter((s) => s.senior_id === sid && canSenior(sid)).sort((a, b) => b.session_date.localeCompare(a.session_date))); }
 export async function createSession(s) { if (!canSenior(s.senior_id)) throw new Error("not allowed"); const r = { id: uid(), created_at: now(), recorded_by: me().id, ...s }; db.sessions.push(r); return delay(r); }
 export async function deleteSession(id) { db.sessions = db.sessions.filter((s) => s.id !== id); }

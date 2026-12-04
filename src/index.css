@@ -2,11 +2,30 @@
 @tailwind components;
 @tailwind utilities;
 
-html, body { font-family: ui-sans-serif, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
-body { background: #fafaf9; padding-bottom: env(safe-area-inset-bottom); }
+/* Slightly larger than the browser default (16px) so text and buttons are easier
+   to read and tap for older users. Everything sized in rem scales with it. */
+html { font-size: 17px; }
+
+/* Filled form fields: soft grey fill, teal outline when focused. Inside a grey
+   panel they turn white so they still stand out. */
+@layer base {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea {
+    background-color: #F0F0F0;
+    border: 1.5px solid transparent;
+    border-radius: 0.75rem;
+    transition: border-color .15s, background-color .15s;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select { min-height: 2.75rem; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #0E7C89; background-color: #fff; }
+  .bg-panel input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .bg-panel select, .bg-panel textarea { background-color: #fff; }
+  input[type="checkbox"], input[type="radio"] { accent-color: #0E7C89; width: 1.1rem; height: 1.1rem; }
+}
+
+html, body { font-family: "Helvetica Neue", Helvetica, Inter, Roboto, Arial, system-ui, sans-serif; color: #262626; -webkit-tap-highlight-color: transparent; }
+body { background: #ffffff; padding-bottom: env(safe-area-inset-bottom); }
 .safe-top { padding-top: env(safe-area-inset-top); }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: #d4d4d4; border-radius: 4px; }
 
 .print-only { display: none; }
 /* PDF export on Android renders the plan with this class instead of print CSS */
@@ -19,6 +38,6 @@ body { background: #fafaf9; padding-bottom: env(safe-area-inset-bottom); }
   .print-page { page-break-after: always; }
   .print-page:last-child { page-break-after: auto; }
   .print-only { display: block !important; }
-  a.video-link, .print-only a { color: #2F6B5E !important; text-decoration: underline !important; }
+  a.video-link, .print-only a { color: #0E7C89 !important; text-decoration: underline !important; }
   .avoid-break { break-inside: avoid; page-break-inside: avoid; }
 }
