@@ -1,0 +1,136 @@
+"""Generates the flat cartoon exercise illustrations in public/illustrations/ used
+on the landing page. Run: python3 scripts/generate_illustrations.py public/illustrations"""
+import math, os, sys
+OUT = sys.argv[1]
+SKIN, SKIN_B = "#EDB98F", "#D9A07A"
+SHIRT, SHIRT_B = "#149CAC", "#0E7C89"
+PANTS, PANTS_B = "#2F4858", "#22384A"
+SHOE = "#3A3A3A"; HAIR = "#D4D4D4"; WOOD = "#E3A857"; WOOD_D = "#C98A3E"
+MAT = "#BFE3E8"; ACC = "#F8A424"; FLOOR = 110
+
+def ln(pts, color, w):
+    d = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+    return f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>'
+
+def head(c, face):
+    fx, fy = face; n = math.hypot(fx, fy); fx, fy = fx/n, fy/n
+    px, py = -fy, fx  # perpendicular
+    if py > 0: px, py = -px, -py  # "up" side of the face
+    hx, hy = c
+    s = f'<circle cx="{hx-fx*2.2-px*1.2:.1f}" cy="{hy-fy*2.2-py*1.2:.1f}" r="9.6" fill="{HAIR}"/>'
+    s += f'<circle cx="{hx+fx*0.8:.1f}" cy="{hy+fy*0.8:.1f}" r="8.2" fill="{SKIN}"/>'
+    ex, ey = hx+fx*5+px*1.8, hy+fy*5+py*1.8
+    s += f'<circle cx="{ex:.1f}" cy="{ey:.1f}" r="1.3" fill="#2B2B2B"/>'
+    # smile
+    mx, my = hx+fx*5.2-px*2.6, hy+fy*5.2-py*2.6
+    s += f'<path d="M{mx-px*0.0-fx*1.6:.1f},{my-fy*1.6:.1f} Q{mx+fx*0.4-px*1.2:.1f},{my+fy*0.4-py*1.2:.1f} {mx+fx*1.8:.1f},{my+fy*1.8:.1f}" fill="none" stroke="#9A5B3A" stroke-width="1.1" stroke-linecap="round"/>'
+    return s
+
+def figure(p, face=(1, 0)):
+    """p: dict of joints. legs: hip,bk,ba,bt (back) fk,fa,ft (front). arms: sh, be,bw (back) fe,fw (front). head."""
+    s = ""
+    s += ln([p["hip"], p["bk"], p["ba"]], PANTS_B, 12)
+    s += ln([p["ba"], p["bt"]], SHOE, 7)
+    s += ln([p["sh"], p["be"]], SHIRT_B, 10) + ln([p["be"], p["bw"]], SKIN_B, 7)
+    s += f'<circle cx="{p["bw"][0]}" cy="{p["bw"][1]}" r="4.2" fill="{SKIN_B}"/>'
+    s += p.get("behind", "")
+    s += ln([p["hip"], p["fk"], p["fa"]], PANTS, 12)
+    s += ln([p["fa"], p["ft"]], SHOE, 7)
+    s += ln([p["hip"], p["sh"]], SHIRT, 22)
+    s += head(p["head"], face)
+    s += p.get("mid", "")
+    s += ln([p["sh"], p["fe"]], SHIRT, 10) + ln([p["fe"], p["fw"]], SKIN, 7)
+    s += f'<circle cx="{p["fw"][0]}" cy="{p["fw"][1]}" r="4.2" fill="{SKIN}"/>'
+    return s
+
+def chair(x, facing=1, back=True):
+    """Side-view chair; seat from x to x+30*facing, backrest at x."""
+    x2 = x + 30*facing
+    s = ln([(x, FLOOR), (x, 76)], WOOD_D, 4) + ln([(x2, FLOOR), (x2, 76)], WOOD_D, 4)
+    if back: s += ln([(x, 76), (x - 3*facing, 40)], WOOD, 5)
+    s += ln([(x - 2*facing, 75), (x2 + 2*facing, 75)], WOOD, 6)
+    return s
+
+def dumbbell(c, vertical=True):
+    x, y = c
+    if vertical:
+        return (ln([(x, y-8), (x, y+8)], "#555", 3) + f'<rect x="{x-5}" y="{y-12}" width="10" height="5" rx="2" fill="{ACC}"/>'
+                f'<rect x="{x-5}" y="{y+7}" width="10" height="5" rx="2" fill="{ACC}"/>')
+    return (ln([(x-8, y), (x+8, y)], "#555", 3) + f'<rect x="{x-12}" y="{y-5}" width="5" height="10" rx="2" fill="{ACC}"/>'
+            f'<rect x="{x+7}" y="{y-5}" width="5" height="10" rx="2" fill="{ACC}"/>')
+
+def mat(x1, x2):
+    return f'<rect x="{x1}" y="{FLOOR-4}" width="{x2-x1}" height="6" rx="3" fill="{MAT}"/>'
+
+def arc(d):
+    return (f'<path d="{d}" fill="none" stroke="{ACC}" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 5"/>')
+
+def arrow(x, y, ang):
+    a = math.radians(ang); L = 6
+    p1 = (x - L*math.cos(a-0.5), y - L*math.sin(a-0.5)); p2 = (x - L*math.cos(a+0.5), y - L*math.sin(a+0.5))
+    return ln([p1, (x, y), p2], ACC, 2.4)
+
+def svg(body, bgx=110):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 220 128" width="440" height="256">'
+            f'<rect y="-8" width="220" height="128" fill="#FFFFFF"/>'
+            f'<circle cx="{bgx}" cy="64" r="50" fill="#E3F3F5"/>'
+            f'<circle cx="{bgx+52}" cy="30" r="9" fill="#FEF3E2"/>'
+            f'<rect x="14" y="{FLOOR}" width="192" height="3" rx="1.5" fill="#E6E6E6"/>' + body + '</svg>')
+
+P = {}
+# 1 Standing squat: chair behind, sitting back, arms reaching forward
+P["standing-squat"] = svg(chair(74, 1) + figure(dict(
+    hip=(100, 74), bk=(122, 80), ba=(116, 106), bt=(126, 107), fk=(125, 78), fa=(119, 106), ft=(130, 107),
+    sh=(115, 48), be=(131, 50), bw=(148, 49), fe=(133, 46), fw=(151, 45), head=(124, 33)), face=(1, -0.2))
+    + arc("M88,64 Q84,78 92,88") + arrow(92, 88, 60))
+# 2 Calf raise: chair in front, hands on backrest, up on toes
+P["calf-raise"] = svg(chair(146, 1) + figure(dict(
+    hip=(108, 56), bk=(106, 80), ba=(104, 99), bt=(112, 108), fk=(110, 80), fa=(108, 99), ft=(117, 108),
+    sh=(112, 27), be=(126, 40), bw=(141, 41), fe=(128, 38), fw=(143, 40), head=(116, 13)), face=(1, 0))
+    + arc("M90,104 L90,86") + arrow(90, 86, -90))
+# 3 Hip extension: holding chair in front, back leg straight behind
+P["hip-extension"] = svg(chair(150, 1) + figure(dict(
+    hip=(112, 58), bk=(96, 80), ba=(82, 100), bt=(78, 108), fk=(114, 82), fa=(114, 106), ft=(124, 107),
+    sh=(120, 30), be=(134, 42), bw=(146, 41), fe=(136, 40), fw=(148, 39), head=(125, 16)), face=(1, 0))
+    + arc("M74,92 Q78,78 88,70") + arrow(88, 70, -40))
+# 4 Leg curl: holding chair, back heel toward buttock
+P["leg-curl"] = svg(chair(150, 1) + figure(dict(
+    hip=(112, 58), bk=(110, 82), ba=(90, 74), bt=(86, 82), fk=(114, 82), fa=(114, 106), ft=(124, 107),
+    sh=(118, 30), be=(133, 42), bw=(146, 41), fe=(135, 40), fw=(148, 39), head=(123, 16)), face=(1, 0))
+    + arc("M84,100 Q76,88 82,76") + arrow(82, 76, -70))
+# 5 Single leg lunge: hand on chair, back knee lowered
+P["single-leg-lunge"] = svg(chair(152, 1) + figure(dict(
+    hip=(110, 70), bk=(92, 96), ba=(72, 100), bt=(68, 108), fk=(130, 78), fa=(128, 106), ft=(138, 107),
+    sh=(112, 42), be=(126, 54), bw=(146, 51), fe=(124, 58), fw=(118, 70), head=(116, 28)), face=(1, -0.1))
+    + arc("M86,72 L86,88") + arrow(86, 88, 90))
+# 6 Shifting side to side: front view, weight on one leg, arrows both sides
+P["shifting-side-to-side"] = svg(figure(dict(
+    hip=(114, 58), bk=(104, 82), ba=(98, 106), bt=(92, 107), fk=(124, 82), fa=(128, 106), ft=(134, 107),
+    sh=(110, 30), be=(94, 46), bw=(92, 62), fe=(126, 46), fw=(130, 62), head=(108, 15)), face=(0.05, 1))
+    + arc("M70,40 L84,40") + arrow(70, 40, 180) + arc("M140,40 L154,40") + arrow(154, 40, 0))
+# 7 Baby cobra: lying on front, chest slightly lifted on forearms
+P["baby-cobra"] = svg(mat(30, 196) + figure(dict(
+    hip=(100, 100), bk=(74, 102), ba=(48, 103), bt=(42, 98), fk=(74, 102), fa=(48, 103), ft=(42, 98),
+    sh=(138, 86), be=(140, 103), bw=(156, 103), fe=(142, 103), fw=(158, 103), head=(156, 74)), face=(1, -0.5))
+    + arc("M150,58 Q162,58 168,66") + arrow(168, 66, 50))
+# 8 Bridge walkout: on back, hips raised, knees bent
+P["bridge-walkout"] = svg(mat(30, 196) + figure(dict(
+    hip=(104, 78), bk=(128, 72), ba=(140, 102), bt=(150, 103), fk=(130, 74), fa=(144, 102), ft=(154, 103),
+    sh=(66, 96), be=(80, 104), bw=(94, 104), fe=(82, 104), fw=(96, 104), head=(50, 98)), face=(-0.3, -1))
+    + arc("M104,60 L104,48") + arrow(104, 48, -90))
+# 9 Hammer curls: standing, one arm curled with dumbbell
+P["bicep-curls-hammer-curls"] = svg(figure(dict(
+    hip=(108, 56), bk=(106, 80), ba=(104, 106), bt=(113, 107), fk=(112, 80), fa=(112, 106), ft=(121, 107),
+    sh=(112, 27), be=(100, 44), bw=(96, 60), fe=(116, 46), fw=(128, 30), head=(116, 13),
+    behind=dumbbell((96, 62)), mid=""), face=(1, 0)) + dumbbell((129, 28))
+    + arc("M140,58 Q150,40 140,24") + arrow(140, 24, -110))
+# 10 Superman: lying face down, arms and legs lifted
+P["back-extension-superman"] = svg(mat(22, 200) + figure(dict(
+    hip=(98, 98), bk=(72, 94), ba=(46, 88), bt=(40, 82), fk=(72, 96), fa=(46, 92), ft=(40, 86),
+    sh=(132, 92), be=(150, 86), bw=(168, 80), fe=(152, 84), fw=(172, 76), head=(144, 80)), face=(1, -0.3))
+    + arc("M44,70 Q40,62 46,56") + arrow(46, 56, -60) + arc("M176,62 Q182,56 178,50") + arrow(178, 50, -110))
+
+os.makedirs(OUT, exist_ok=True)
+for k, v in P.items():
+    open(os.path.join(OUT, k + ".svg"), "w").write(v)
+print(len(P), "written")

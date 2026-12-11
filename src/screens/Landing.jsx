@@ -360,7 +360,7 @@ function ExerciseMarquee() {
       <div className="lp-marquee flex gap-4 w-max">
         {row.map(([slug, name], k) => (
           <div key={k} className="w-44 shrink-0 rounded-2xl bg-white ring-1 ring-black/5 shadow-sm overflow-hidden">
-            <img src={`exercise-images/${slug}.jpg`} alt="" loading="lazy" className="w-full h-24 object-contain bg-white"
+            <img src={`illustrations/${slug}.svg`} alt="" loading="lazy" className="w-full h-24 object-contain bg-white"
               onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />
             <div className="px-3 py-2 text-xs font-semibold text-neutral-700 truncate">{name}</div>
           </div>
