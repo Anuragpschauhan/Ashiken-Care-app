@@ -5,25 +5,46 @@ OUT = sys.argv[1]
 SKIN, SKIN_B = "#EDB98F", "#D9A07A"
 SHIRT, SHIRT_B = "#149CAC", "#0E7C89"
 PANTS, PANTS_B = "#2F4858", "#22384A"
-SHOE = "#3A3A3A"; HAIR = "#D4D4D4"; WOOD = "#E3A857"; WOOD_D = "#C98A3E"
+SHOE = "#3A3A3A"; HAIR = "#D4D4D4"; HAIR_D = "#BDBDBD"; LIPS = "#C0566B"; WOOD = "#E3A857"; WOOD_D = "#C98A3E"
 MAT = "#BFE3E8"; ACC = "#F8A424"; FLOOR = 110
 
 def ln(pts, color, w):
     d = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
     return f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>'
 
+def dot(x, y, r, fill):
+    return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{fill}"/>'
+
 def head(c, face):
+    """Senior woman: grey bob with a bun, fringe, eyelashes, rose lips, small earring."""
     fx, fy = face; n = math.hypot(fx, fy); fx, fy = fx/n, fy/n
+    hx, hy = c
+    if abs(fy) > 3*abs(fx):  # front view: symmetric hair
+        s = dot(hx, hy-11, 4.6, HAIR_D)                      # bun on top
+        s += dot(hx-6, hy+2, 5.4, HAIR) + dot(hx+6, hy+2, 5.4, HAIR)  # bob sides
+        s += dot(hx, hy-2, 9.8, HAIR)
+        s += dot(hx, hy+1, 7.8, SKIN)
+        s += dot(hx-3.5, hy-5.5, 3.6, HAIR) + dot(hx+3.5, hy-5.5, 3.6, HAIR)  # fringe
+        for sx in (-1, 1):
+            ex = hx + sx*3
+            s += dot(ex, hy, 1.2, "#2B2B2B") + ln([(ex+sx*1.0, hy-0.6), (ex+sx*1.8, hy-1.2)], "#2B2B2B", 0.7)
+            s += dot(hx+sx*7.6, hy+3.5, 1.4, ACC)            # earrings
+        s += f'<path d="M{hx-2.4:.1f},{hy+4:.1f} Q{hx:.1f},{hy+6:.1f} {hx+2.4:.1f},{hy+4:.1f}" fill="none" stroke="{LIPS}" stroke-width="1.3" stroke-linecap="round"/>'
+        return s
     px, py = -fy, fx  # perpendicular
     if py > 0: px, py = -px, -py  # "up" side of the face
-    hx, hy = c
-    s = f'<circle cx="{hx-fx*2.2-px*1.2:.1f}" cy="{hy-fy*2.2-py*1.2:.1f}" r="9.6" fill="{HAIR}"/>'
-    s += f'<circle cx="{hx+fx*0.8:.1f}" cy="{hy+fy*0.8:.1f}" r="8.2" fill="{SKIN}"/>'
+    s = dot(hx-fx*8+px*6, hy-fy*8+py*6, 4.8, HAIR_D)        # bun, back-top
+    s += dot(hx-fx*5-px*4, hy-fy*5-py*4, 6.2, HAIR)          # bob over the nape
+    s += dot(hx-fx*2.2+px*0.4, hy-fy*2.2+py*0.4, 9.8, HAIR)
+    s += dot(hx+fx*0.8, hy+fy*0.8, 8.2, SKIN)
+    s += dot(hx+fx*1.2+px*7.6, hy+fy*1.2+py*7.6, 3.4, HAIR)  # fringe
     ex, ey = hx+fx*5+px*1.8, hy+fy*5+py*1.8
-    s += f'<circle cx="{ex:.1f}" cy="{ey:.1f}" r="1.3" fill="#2B2B2B"/>'
+    s += dot(ex, ey, 1.3, "#2B2B2B")
+    s += ln([(ex+fx*0.9+px*0.5, ey+fy*0.9+py*0.5), (ex+fx*1.7+px*1.1, ey+fy*1.7+py*1.1)], "#2B2B2B", 0.7)  # lash
+    s += dot(hx-fx*1.8-px*5.6, hy-fy*1.8-py*5.6, 1.5, ACC)  # earring
     # smile
     mx, my = hx+fx*5.2-px*2.6, hy+fy*5.2-py*2.6
-    s += f'<path d="M{mx-px*0.0-fx*1.6:.1f},{my-fy*1.6:.1f} Q{mx+fx*0.4-px*1.2:.1f},{my+fy*0.4-py*1.2:.1f} {mx+fx*1.8:.1f},{my+fy*1.8:.1f}" fill="none" stroke="#9A5B3A" stroke-width="1.1" stroke-linecap="round"/>'
+    s += f'<path d="M{mx-fx*1.6:.1f},{my-fy*1.6:.1f} Q{mx+fx*0.4-px*1.2:.1f},{my+fy*0.4-py*1.2:.1f} {mx+fx*1.8:.1f},{my+fy*1.8:.1f}" fill="none" stroke="{LIPS}" stroke-width="1.3" stroke-linecap="round"/>'
     return s
 
 def figure(p, face=(1, 0)):
