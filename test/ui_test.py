@@ -20,7 +20,7 @@ with sync_playwright() as p:
     # ---- Supervisor 1 ----
     page.goto(BASE + "?as=s1"); page.wait_for_selector("h1:has-text('My seniors')")
     page.wait_for_selector("text=Kamla Devi")
-    names = page.locator("main button .font-medium.text-stone-800").all_inner_texts()
+    names = page.locator("main button .font-medium.text-neutral-800").all_inner_texts()
     check(sorted(n.strip() for n in names) == ["Kamla Devi", "Mohan Lal"], "supervisor sees only own seniors: %s" % names)
     page.screenshot(path=OUT + "/01_supervisor_list.png")
 
@@ -69,10 +69,10 @@ with sync_playwright() as p:
     dctx = b.new_context(viewport={"width": 1280, "height": 900})
     a = dctx.new_page(); a.on("pageerror", lambda e: console.append(str(e))); a.on("dialog", lambda d: d.accept())
     a.goto(BASE + "?as=a"); a.wait_for_selector("h1:has-text('Seniors & users')"); a.wait_for_selector("text=Gopal Rao")
-    check(a.locator("main button .font-medium.text-stone-800").count() == 5, "admin sees all 4 seniors + 1 general user")
+    check(a.locator("main button .font-medium.text-neutral-800").count() == 5, "admin sees all 4 seniors + 1 general user")
     a.screenshot(path=OUT + "/07_admin_seniors.png")
     a.select_option("main select", "unassigned")
-    check(a.locator("main button .font-medium.text-stone-800").count() == 1, "admin filter: unassigned = Gopal Rao")
+    check(a.locator("main button .font-medium.text-neutral-800").count() == 1, "admin filter: unassigned = Gopal Rao")
     a.click("text=Gopal Rao"); a.click("text=Profile")
     a.locator("select").last.select_option(label="Ravi Kumar"); a.click("text=Save changes")
     a.wait_for_timeout(300)

@@ -4,6 +4,7 @@
 import React, { useMemo, useState } from "react";
 import { isEligibleForMain, isEligibleForWarmup, warmupBucketFor } from "../lib/engine.js";
 import { ExerciseRow, ExercisePicker } from "../components/planner.jsx";
+import { Plus, X } from "lucide-react";
 import { SectionCard, Button, Notice, PageTitle, ErrorBox } from "../components/ui.jsx";
 import * as api from "../lib/api.js";
 
@@ -34,7 +35,7 @@ function ExerciseForm({ mode = "add", initial, onSave, onCancel }) {
   const jointOptions = ["knee", "hip", "ankle", "spine", "shoulder", "elbow", "wrist", "neck"];
   const toggleJoint = (j) => setF((p) => ({ ...p, jointStress: p.jointStress.includes(j) ? p.jointStress.filter((x) => x !== j) : [...p.jointStress, j] }));
   const toggleLimb = (l) => setF((p) => ({ ...p, limbsRequired: p.limbsRequired.includes(l) ? p.limbsRequired.filter((x) => x !== l) : [...p.limbsRequired, l] }));
-  const inp = "px-3 py-2.5 rounded-lg border border-stone-300 text-sm";
+  const inp = "px-3 py-2.5 text-sm";
 
   const handleImage = async (e) => {
     const file = e.target.files[0];
@@ -94,19 +95,19 @@ function ExerciseForm({ mode = "add", initial, onSave, onCancel }) {
         <input placeholder="Text contraindications (comma-separated, e.g. Osteoporosis)" value={f.contraindications} onChange={(e) => setF({ ...f, contraindications: e.target.value })} className={inp + " sm:col-span-2"} />
       </div>
       {f.type !== "Warm-up" && (
-        <label className="flex items-start gap-2 text-xs text-stone-600 mt-3 bg-stone-50 border border-stone-200 rounded-lg p-2.5">
+        <label className="flex items-start gap-2 text-xs text-neutral-600 mt-3 bg-neutral-50 border border-neutral-200 rounded-lg p-2.5">
           <input type="checkbox" checked={f.progressable} onChange={(e) => setF({ ...f, progressable: e.target.checked })} className="mt-0.5" />
-          <span><span className="font-medium text-stone-700">Can be progressed to higher levels</span> — only if weight, hold-time, or reps can genuinely be increased. If checked, it's also offered above its native tier ({f.tier}).</span>
+          <span><span className="font-medium text-neutral-700">Can be progressed to higher levels</span> — only if weight, hold-time, or reps can genuinely be increased. If checked, it's also offered above its native tier ({f.tier}).</span>
         </label>
       )}
       <div className="grid sm:grid-cols-2 gap-4 mt-3">
         <div>
-          <div className="text-xs font-medium text-stone-500 mb-1.5">Schematic / photo</div>
+          <div className="text-xs font-medium text-neutral-500 mb-1.5">Schematic / photo</div>
           <div className="flex items-center gap-3">
-            {f.image ? <img src={f.image} alt="" className="h-16 w-auto max-w-24 object-contain bg-stone-50 rounded-lg border border-stone-200" />
-              : <div className="w-16 h-16 rounded-lg border border-dashed border-stone-300 flex items-center justify-center text-[10px] text-stone-400">No image</div>}
+            {f.image ? <img src={f.image} alt="" className="h-16 w-auto max-w-24 object-contain bg-neutral-50 rounded-lg border border-neutral-200" />
+              : <div className="w-16 h-16 rounded-lg border border-dashed border-neutral-300 flex items-center justify-center text-[10px] text-neutral-400">No image</div>}
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs px-3 py-2 rounded-lg border border-stone-300 text-stone-600 cursor-pointer text-center">
+              <label className="text-xs px-3 py-2 rounded-lg border border-neutral-300 text-neutral-600 cursor-pointer text-center">
                 {uploading ? "Uploading…" : "Upload image"}
                 <input type="file" accept="image/*" onChange={handleImage} className="hidden" disabled={uploading} />
               </label>
@@ -115,30 +116,30 @@ function ExerciseForm({ mode = "add", initial, onSave, onCancel }) {
           </div>
         </div>
         <label className="flex flex-col gap-1.5 text-sm">
-          <span className="text-xs font-medium text-stone-500">YouTube / video link</span>
+          <span className="text-xs font-medium text-neutral-500">YouTube / video link</span>
           <input placeholder="https://youtube.com/watch?v=…" value={f.videoUrl} onChange={(e) => setF({ ...f, videoUrl: e.target.value })} className={inp} />
         </label>
       </div>
       <div className="grid sm:grid-cols-2 gap-4 mt-3">
         <div>
-          <div className="text-xs font-medium text-stone-500 mb-1.5">Joints this exercise loads (used by precaution checks)</div>
+          <div className="text-xs font-medium text-neutral-500 mb-1.5">Joints this exercise loads (used by precaution checks)</div>
           <div className="flex flex-wrap gap-2">
             {jointOptions.map((j) => (
               <button key={j} type="button" onClick={() => toggleJoint(j)}
-                className={"text-xs px-2.5 py-1.5 rounded-full border " + (f.jointStress.includes(j) ? "bg-stone-800 text-white border-stone-800" : "border-stone-300 text-stone-600")}>{j}</button>
+                className={"text-xs px-2.5 py-1.5 rounded-full border " + (f.jointStress.includes(j) ? "bg-neutral-800 text-white border-neutral-800" : "border-neutral-300 text-neutral-600")}>{j}</button>
             ))}
           </div>
         </div>
         <div>
-          <div className="text-xs font-medium text-stone-500 mb-1.5">Limb requirements (amputation/prosthesis checks)</div>
+          <div className="text-xs font-medium text-neutral-500 mb-1.5">Limb requirements (amputation/prosthesis checks)</div>
           {[["both_legs", "Requires both legs"], ["both_arms", "Requires both arms"]].map(([lid, label]) => (
-            <label key={lid} className="flex items-center gap-2 text-xs text-stone-600 py-1">
+            <label key={lid} className="flex items-center gap-2 text-xs text-neutral-600 py-1">
               <input type="checkbox" checked={f.limbsRequired.includes(lid)} onChange={() => toggleLimb(lid)} />{label}
             </label>
           ))}
         </div>
       </div>
-      <textarea placeholder="Instructions / cue" value={f.cue} onChange={(e) => setF({ ...f, cue: e.target.value })} rows={3} className="w-full mt-3 px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+      <textarea placeholder="Instructions / cue" value={f.cue} onChange={(e) => setF({ ...f, cue: e.target.value })} rows={3} className="w-full mt-3 px-3 py-2 text-sm" />
       <div className="mt-3"><ErrorBox error={error} onClose={() => setError(null)} /></div>
       <div className="flex justify-end gap-2 mt-3">
         <Button variant="ghost" onClick={onCancel}>Cancel</Button>
@@ -166,8 +167,8 @@ export function LibraryScreen({ exercises, fromDb, isAdmin, onSave, onPublish })
 
   return (
     <div className="space-y-4">
-      <PageTitle title="Exercise library" subtitle={exercises.length + " exercises" + (isAdmin ? "" : " · managed by the Ashiken team")}
-        right={canEdit && <Button onClick={() => { setShowAdd((v) => !v); setEditingId(null); }}>{showAdd ? "Close" : "+ Add exercise"}</Button>} />
+      <PageTitle kicker="Safe, guided movement" title="Exercise library" subtitle={exercises.length + " exercises" + (isAdmin ? "" : " · managed by the Ashiken team")}
+        right={canEdit && <Button onClick={() => { setShowAdd((v) => !v); setEditingId(null); }}>{showAdd ? "Close" : <><Plus size={15} aria-hidden="true" />Add exercise</>}</Button>} />
 
       {isAdmin && !fromDb && (
         <Notice>
@@ -185,17 +186,17 @@ export function LibraryScreen({ exercises, fromDb, isAdmin, onSave, onPublish })
 
       <SectionCard>
         <div className="flex flex-wrap gap-2">
-          <input placeholder="Search by name…" value={query} onChange={(e) => setQuery(e.target.value)} className="flex-1 min-w-[180px] px-3 py-2.5 rounded-lg border border-stone-300 text-sm" />
-          <select value={regionFilter} onChange={(e) => setRegionFilter(e.target.value)} className="px-3 py-2.5 rounded-lg border border-stone-300 text-sm">
+          <input placeholder="Search by name…" value={query} onChange={(e) => setQuery(e.target.value)} className="flex-1 min-w-[180px] px-3 py-2.5 text-sm" />
+          <select value={regionFilter} onChange={(e) => setRegionFilter(e.target.value)} className="px-3 py-2.5 text-sm">
             {["All", "Lower Body", "Upper Body", "Core", "Warm-up"].map((r) => <option key={r}>{r}</option>)}
           </select>
-          <select value={tierFilter} onChange={(e) => setTierFilter(e.target.value)} className="px-3 py-2.5 rounded-lg border border-stone-300 text-sm">
+          <select value={tierFilter} onChange={(e) => setTierFilter(e.target.value)} className="px-3 py-2.5 text-sm">
             {["All", "Beginner", "Medium", "Advanced", "AdvancedPlus"].map((t) => <option key={t} value={t}>{t === "AdvancedPlus" ? "Advanced+" : t}</option>)}
           </select>
         </div>
       </SectionCard>
 
-      <div className="grid sm:grid-cols-2 gap-2">
+      <div className="grid sm:grid-cols-2 gap-2 rounded-3xl bg-panel p-2 sm:p-3">
         {filtered.map((ex) => editingId === ex.id ? (
           <div key={ex.id} className="sm:col-span-2">
             <ExerciseForm mode="edit" initial={ex} onSave={async (u) => { await onSave([u]); setEditingId(null); }} onCancel={() => setEditingId(null)} />
@@ -227,14 +228,14 @@ function LevelListEditor({ title, subtitle, list, allExercises, onAdd, onRemove 
     <SectionCard title={title + " (" + list.length + ")"} subtitle={subtitle}>
       <div className="flex flex-wrap gap-2 mb-3 max-h-64 overflow-y-auto">
         {sortedList.map((ex) => (
-          <span key={ex.id} className="inline-flex items-center gap-1.5 text-xs pl-2.5 pr-1.5 py-1 rounded-full border border-stone-300 bg-stone-50">
+          <span key={ex.id} className="inline-flex items-center gap-1.5 text-xs pl-2.5 pr-1.5 py-1 rounded-full border border-neutral-300 bg-neutral-50">
             {ex.name}
-            <button onClick={() => onRemove(ex.id)} className="text-stone-400 hover:text-red-600 font-bold px-1" title="Remove from this level">✕</button>
+            <button onClick={() => onRemove(ex.id)} className="text-neutral-400 hover:text-red-600 px-1" title="Remove from this level" aria-label="Remove from this level"><X size={14} /></button>
           </span>
         ))}
-        {sortedList.length === 0 && <p className="text-xs text-stone-400">Nothing in this pool.</p>}
+        {sortedList.length === 0 && <p className="text-xs text-neutral-400">Nothing in this pool.</p>}
       </div>
-      <button onClick={() => setShowPicker((v) => !v)} className="text-xs text-brand font-medium py-1">{showPicker ? "Close" : "+ Add exercise"}</button>
+      <button onClick={() => setShowPicker((v) => !v)} className="inline-flex items-center gap-1 text-xs text-brand font-medium py-1">{showPicker ? "Close" : <><Plus size={14} aria-hidden="true" />Add exercise</>}</button>
       {showPicker && <ExercisePicker candidates={candidates} title="Add to this level" onClose={() => setShowPicker(false)} onPick={(c) => { onAdd(c.id); setShowPicker(false); }} />}
     </SectionCard>
   );
@@ -250,13 +251,13 @@ export function LevelsScreen({ exercises, fromDb, onSave }) {
 
   if (!fromDb) return (
     <div className="space-y-4">
-      <PageTitle title="Levels" />
+      <PageTitle kicker="Plan building" title="Levels" />
       <Notice>Publish the starter library first (Library tab) — level changes are saved to it for the whole team.</Notice>
     </div>
   );
   return (
     <div className="space-y-5">
-      <PageTitle title="Levels" subtitle="Exactly which exercises are in play at each level. Changes apply to everyone's next plan — Care Coaches and general users." />
+      <PageTitle kicker="Plan building" title="Levels" subtitle="Exactly which exercises are in play at each level. Changes apply to everyone's next plan — Care Coaches and general users." />
       <div>
         <h2 className="text-sm font-semibold text-[#8A7A1E] uppercase tracking-wide mb-2">Warm-ups</h2>
         <div className="grid md:grid-cols-2 gap-4">

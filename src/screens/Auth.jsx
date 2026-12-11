@@ -1,19 +1,20 @@
 import React, { useState } from "react";
 import * as api from "../lib/api.js";
-import { Button, ErrorBox, Field, inputCls, Notice } from "../components/ui.jsx";
+import { ArrowLeft } from "lucide-react";
+import { BrandShapes, Button, ErrorBox, Field, inputCls, Notice } from "../components/ui.jsx";
 
 const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL || "";
 
 function Shell({ children }) {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-10 safe-top">
-      <div className="w-full max-w-sm">
-        <div className="flex items-center gap-3 mb-6">
-          <img src="icon.svg" alt="" className="w-11 h-11" />
-          <div>
-            <div className="font-serif text-xl font-bold text-stone-900">Ashiken Care</div>
-            <div className="text-xs text-stone-500">Safe exercise plans for older adults</div>
-          </div>
+    <div className="relative min-h-screen flex items-center justify-center px-4 py-10 safe-top overflow-hidden">
+      <BrandShapes />
+      <div className="relative z-10 w-full max-w-sm">
+        <div className="flex flex-col items-center text-center mb-6">
+          <img src="brand/ashiken-logo.png" alt="Ashiken — Blessing of Good Health" className="w-48 h-auto" />
+          <div className="mt-4 font-display text-xl font-bold text-accent-deep leading-tight">Welcome to</div>
+          <div className="font-display text-3xl font-bold text-brand leading-tight">Ashiken Care</div>
+          <div className="text-sm text-neutral-500 mt-1">Safe exercise plans for older adults</div>
         </div>
         {children}
       </div>
@@ -69,16 +70,16 @@ export function LoginScreen() {
         <div className="space-y-3">
           {Object.entries(ACCOUNT_TYPES).map(([id, t]) => (
             <button key={id} onClick={() => { setAccountType(id); go("signup"); }}
-              className="w-full text-left rounded-2xl border border-stone-200 bg-white p-4 hover:border-brand/60 transition">
-              <div className="font-semibold text-stone-800">{t.title}</div>
-              <div className="text-sm text-stone-500 mt-0.5">{t.blurb}</div>
+              className="w-full text-left rounded-3xl bg-panel p-4 hover:bg-brand-soft transition">
+              <div className="font-semibold text-neutral-800">{t.title}</div>
+              <div className="text-sm text-neutral-500 mt-0.5">{t.blurb}</div>
             </button>
           ))}
-          <p className="text-xs text-stone-500 px-1 leading-relaxed">
+          <p className="text-xs text-neutral-500 px-1 leading-relaxed">
             General users can sign up and start right away. Care Coach accounts are for Ashiken staff and need approval from an admin before they can be used.
           </p>
-          <div className="rounded-2xl border border-stone-200 bg-white p-4 flex items-center justify-between gap-3">
-            <span className="text-sm text-stone-600">Already have an account?</span>
+          <div className="rounded-3xl bg-panel p-4 flex items-center justify-between gap-3">
+            <span className="text-sm text-neutral-600">Already have an account?</span>
             <Button onClick={() => go("signin")}>Sign in</Button>
           </div>
         </div>
@@ -88,11 +89,11 @@ export function LoginScreen() {
 
   return (
     <Shell>
-      <form onSubmit={submit} className="rounded-2xl border border-stone-200 bg-white p-5 space-y-3">
-        <h1 className="font-semibold text-stone-800 text-lg">
+      <form onSubmit={submit} className="rounded-3xl bg-panel p-5 space-y-3">
+        <h1 className="font-semibold text-neutral-800 text-lg">
           {mode === "signin" ? "Sign in" : mode === "signup" ? ACCOUNT_TYPES[accountType].signupTitle : "Reset password"}
         </h1>
-        {mode === "signin" && <p className="text-xs text-stone-500 -mt-1">One sign-in for everyone — the app opens the right view for your account.</p>}
+        {mode === "signin" && <p className="text-xs text-neutral-500 -mt-1">One sign-in for everyone — the app opens the right view for your account.</p>}
         {mode === "signup" && (
           <>
             <Field label="Full name"><input className={inputCls} value={f.fullName} onChange={set("fullName")} autoComplete="name" /></Field>
@@ -104,7 +105,7 @@ export function LoginScreen() {
           <Field label="Password"><input className={inputCls} type="password" value={f.password} onChange={set("password")} autoComplete={mode === "signup" ? "new-password" : "current-password"} required /></Field>
         )}
         {mode === "signup" && (
-          <p className="text-xs text-stone-500">
+          <p className="text-xs text-neutral-500">
             {accountType === "coach"
               ? "Your account can't see anything until an admin approves it and assigns seniors to you."
               : "You can start straight away. Your details and plans are private to you and the Ashiken programme admins."}
@@ -116,9 +117,9 @@ export function LoginScreen() {
           {busy ? "Please wait…" : mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link"}
         </Button>
         <div className="flex justify-between text-sm pt-1 gap-2 flex-wrap">
-          <button type="button" className="text-brand" onClick={() => go("choose")}>← Back</button>
-          {mode === "signin" && <button type="button" className="text-stone-500" onClick={() => go("forgot")}>Forgot password?</button>}
-          {mode === "signup" && <button type="button" className="text-stone-500" onClick={() => setAccountType(accountType === "user" ? "coach" : "user")}>
+          <button type="button" className="inline-flex items-center gap-1 text-brand" onClick={() => go("choose")}><ArrowLeft size={15} aria-hidden="true" />Back</button>
+          {mode === "signin" && <button type="button" className="text-neutral-500" onClick={() => go("forgot")}>Forgot password?</button>}
+          {mode === "signup" && <button type="button" className="text-neutral-500" onClick={() => setAccountType(accountType === "user" ? "coach" : "user")}>
             {accountType === "user" ? "I'm a Care Coach instead" : "I'm a general user instead"}</button>}
         </div>
       </form>
@@ -132,12 +133,12 @@ export function SetNewPasswordScreen({ onDone }) {
   const [error, setError] = useState(null);
   return (
     <Shell>
-      <form className="rounded-2xl border border-stone-200 bg-white p-5 space-y-3" onSubmit={async (e) => {
+      <form className="rounded-3xl bg-panel p-5 space-y-3" onSubmit={async (e) => {
         e.preventDefault(); setBusy(true); setError(null);
         try { if (pw.length < 8) throw new Error("Use at least 8 characters."); await api.updatePassword(pw); onDone(); } catch (err) { setError(err); }
         setBusy(false);
       }}>
-        <h1 className="font-semibold text-stone-800 text-lg">Choose a new password</h1>
+        <h1 className="font-semibold text-neutral-800 text-lg">Choose a new password</h1>
         <Field label="New password"><input className={inputCls} type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" /></Field>
         <ErrorBox error={error} />
         <Button type="submit" disabled={busy} className="w-full">{busy ? "Saving…" : "Save password"}</Button>
@@ -150,14 +151,14 @@ export function PendingScreen({ profile, onRefresh, onSignOut, onDelete }) {
   const disabled = profile && profile.status === "disabled";
   return (
     <Shell>
-      <div className="rounded-2xl border border-stone-200 bg-white p-5 space-y-3">
-        <h1 className="font-semibold text-stone-800 text-lg">{disabled ? "Account disabled" : "Waiting for approval"}</h1>
-        <p className="text-sm text-stone-600">
+      <div className="rounded-3xl bg-panel p-5 space-y-3">
+        <h1 className="font-semibold text-neutral-800 text-lg">{disabled ? "Account disabled" : "Waiting for approval"}</h1>
+        <p className="text-sm text-neutral-600">
           {disabled
             ? "An admin has turned off access for this account. Contact your programme admin if this is a mistake."
             : <>Hi {profile && profile.full_name ? profile.full_name.split(" ")[0] : "there"} — your account ({profile && profile.email}) has been created. An admin needs to approve your Care Coach account before you can add seniors or build plans.</>}
         </p>
-        {SUPPORT_EMAIL && <p className="text-xs text-stone-500">Questions: <a className="text-brand underline" href={"mailto:" + SUPPORT_EMAIL}>{SUPPORT_EMAIL}</a></p>}
+        {SUPPORT_EMAIL && <p className="text-xs text-neutral-500">Questions: <a className="text-brand underline" href={"mailto:" + SUPPORT_EMAIL}>{SUPPORT_EMAIL}</a></p>}
         <div className="flex gap-2 flex-wrap pt-1">
           {!disabled && <Button onClick={onRefresh}>Check again</Button>}
           <Button variant="ghost" onClick={onSignOut}>Sign out</Button>

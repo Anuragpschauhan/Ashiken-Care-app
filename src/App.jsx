@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { BarChart3, BookOpen, Dumbbell, Settings, SlidersHorizontal, UserCog, Users } from "lucide-react";
 import * as api from "./lib/api.js";
 import { isNative, handleBackOverride } from "./lib/platform.js";
-import { Spinner, ErrorBox, PageTitle, Notice, roleLabel } from "./components/ui.jsx";
+import { Spinner, ErrorBox, PageTitle, Notice, roleLabel, BrandShapes } from "./components/ui.jsx";
 import { LoginScreen, PendingScreen, SetNewPasswordScreen, NotConfiguredScreen } from "./screens/Auth.jsx";
 import { SeniorsList, SeniorForm, SeniorDetail } from "./screens/Seniors.jsx";
 import { LibraryScreen, LevelsScreen } from "./screens/Library.jsx";
@@ -11,22 +12,22 @@ import { TeamScreen, ReportsScreen, AccountScreen } from "./screens/Admin.jsx";
 // database name for a Care Coach.)
 const NAV = {
   user: [
-    { id: "home", label: "My plan", icon: "🏃" },
-    { id: "library", label: "Library", icon: "📚" },
-    { id: "account", label: "Account", icon: "⚙" },
+    { id: "home", label: "My plan", icon: Dumbbell },
+    { id: "library", label: "Library", icon: BookOpen },
+    { id: "account", label: "Account", icon: Settings },
   ],
   supervisor: [
-    { id: "seniors", label: "My seniors", icon: "👥" },
-    { id: "library", label: "Library", icon: "📚" },
-    { id: "account", label: "Account", icon: "⚙" },
+    { id: "seniors", label: "My seniors", icon: Users },
+    { id: "library", label: "Library", icon: BookOpen },
+    { id: "account", label: "Account", icon: Settings },
   ],
   admin: [
-    { id: "seniors", label: "Seniors", icon: "👥" },
-    { id: "team", label: "Accounts", icon: "🧑‍⚕️" },
-    { id: "reports", label: "Reports", icon: "📊" },
-    { id: "library", label: "Library", icon: "📚" },
-    { id: "levels", label: "Levels", icon: "🎚" },
-    { id: "account", label: "Account", icon: "⚙" },
+    { id: "seniors", label: "Seniors", icon: Users },
+    { id: "team", label: "Accounts", icon: UserCog },
+    { id: "reports", label: "Reports", icon: BarChart3 },
+    { id: "library", label: "Library", icon: BookOpen },
+    { id: "levels", label: "Levels", icon: SlidersHorizontal },
+    { id: "account", label: "Account", icon: Settings },
   ],
 };
 
@@ -128,7 +129,7 @@ function Main({ me, setMe }) {
   );
   else if (route.name === "newSenior") screen = (
     <div className="space-y-4">
-      <PageTitle title="Add a senior" onBack={back} />
+      <PageTitle kicker="New profile" title="Add a senior" onBack={back} />
       <SeniorForm isAdmin={isAdmin} supervisors={supervisors} me={me}
         onSaved={(s) => { setListKey((k) => k + 1); setStack([{ name: "seniors" }, { name: "senior", id: s.id }]); }} onCancel={back} />
     </div>
@@ -154,36 +155,43 @@ function Main({ me, setMe }) {
   const pendingCount = profiles.filter((p) => p.status === "pending").length;
 
   return (
-    <div className="min-h-screen pb-20 md:pb-0">
-      <header className="no-print border-b border-stone-200 bg-white sticky top-0 z-20 safe-top">
+    <div className="relative min-h-screen pb-24 md:pb-0">
+      {/* Brand corner shapes, only on wide screens where there's empty margin beside the content. */}
+      <BrandShapes small className="hidden xl:block fixed top-[70px]" />
+      <header className="no-print bg-white sticky top-0 z-20 safe-top">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <img src="icon.svg" alt="" className="w-8 h-8 flex-shrink-0" />
+            <img src="brand/ashiken-mark.png" alt="" className="w-9 h-auto flex-shrink-0" />
             <div className="min-w-0">
-              <div className="font-serif text-base font-bold text-stone-900 leading-tight">Ashiken Care</div>
-              <div className="text-[11px] text-stone-500 truncate">{me.full_name || me.email} · {roleLabel(me.role)}</div>
+              <div className="font-display text-lg font-bold leading-tight"><span className="text-brand-logo">Ashi</span><span className="text-accent">ken</span> <span className="text-neutral-700">Care</span></div>
+              <div className="text-[11px] text-neutral-500 truncate">{me.full_name || me.email} · {roleLabel(me.role)}</div>
             </div>
           </div>
           <nav className="hidden md:flex items-center gap-1">
             {nav.map((n) => (
               <button key={n.id} onClick={() => tab(n.id)}
-                className={"px-3 py-2 rounded-lg text-sm font-medium relative " + (rootTab === n.id ? "bg-brand text-white" : "text-stone-600 hover:bg-stone-100")}>
-                {n.label}
-                {n.id === "team" && pendingCount > 0 && <span className="absolute -top-1 -right-1 bg-amber-500 text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center">{pendingCount}</span>}
+                className={"inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium relative " + (rootTab === n.id ? "bg-brand text-white" : "text-neutral-600 hover:bg-neutral-100")}>
+                <n.icon size={16} aria-hidden="true" />{n.label}
+                {n.id === "team" && pendingCount > 0 && <span className="absolute -top-1 -right-1 bg-accent text-neutral-900 text-[10px] rounded-full w-4 h-4 flex items-center justify-center">{pendingCount}</span>}
               </button>
             ))}
           </nav>
         </div>
+        {/* Teal-to-orange line, the two logo colours. */}
+        <div className="h-[3px] bg-gradient-to-r from-brand-logo via-brand-logo to-accent" />
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 py-5">{screen}</main>
+      <main className="relative z-10 max-w-5xl mx-auto px-4 py-5">{screen}</main>
 
-      <nav className="no-print md:hidden fixed bottom-0 inset-x-0 z-20 bg-white border-t border-stone-200 flex" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+      <nav className="no-print md:hidden fixed bottom-0 inset-x-0 z-20 bg-white border-t border-neutral-200 flex" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         {nav.map((n) => (
           <button key={n.id} onClick={() => tab(n.id)}
-            className={"flex-1 py-2 flex flex-col items-center gap-0.5 text-[10px] font-medium relative " + (rootTab === n.id ? "text-brand" : "text-stone-500")}>
-            <span className="text-lg leading-none">{n.icon}</span>{n.label}
-            {n.id === "team" && pendingCount > 0 && <span className="absolute top-1 right-1/4 bg-amber-500 text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center">{pendingCount}</span>}
+            className={"flex-1 pt-2 pb-1.5 flex flex-col items-center gap-1 text-[11px] font-medium relative " + (rootTab === n.id ? "text-brand font-bold" : "text-neutral-500")}>
+            <span className={"relative px-4 py-1 rounded-full transition " + (rootTab === n.id ? "bg-brand-soft" : "")}>
+              <n.icon size={22} strokeWidth={rootTab === n.id ? 2.25 : 1.75} aria-hidden="true" />
+              {n.id === "team" && pendingCount > 0 && <span className="absolute top-0 right-2 w-2.5 h-2.5 rounded-full bg-accent ring-2 ring-white" aria-label={pendingCount + " waiting for approval"} />}
+            </span>
+            {n.label}
           </button>
         ))}
       </nav>
@@ -204,7 +212,7 @@ function MyHome({ me, exercises }) {
   if (recordId === null) {
     return (
       <div className="space-y-4">
-        <PageTitle title="Welcome! Let's set up your profile" subtitle="This helps the app pick exercises that are safe for you." />
+        <PageTitle kicker="Welcome!" title="Let's set up your profile" subtitle="This helps the app pick exercises that are safe for you." />
         <SeniorForm selfMode me={me} supervisors={[]} initial={null}
           onSaved={(s) => setRecordId(s.id)} onCancel={() => {}} />
       </div>

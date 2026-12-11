@@ -3,7 +3,8 @@ import * as api from "../lib/api.js";
 import { CONDITIONS, LEVELS, generatePlan } from "../lib/engine.js";
 import { exportPlanPdf, useBackHandler } from "../lib/platform.js";
 import { PlanBuilder, PlanView, DEFAULT_PLAN_SETTINGS, formatDateTime } from "../components/planner.jsx";
-import { Button, ErrorBox, Field, inputCls, Notice, PageTitle, SectionCard, Spinner, Tabs, formatDate } from "../components/ui.jsx";
+import { ArrowLeft, Check, Plus, Save } from "lucide-react";
+import { Button, ErrorBox, Field, inputCls, Notice, PageTitle, ScoreTile, SectionCard, Spinner, Tabs, STATUS, activityStatus, ACTIVITY_GOOD, formatDate } from "../components/ui.jsx";
 
 const GENERAL_USERS = "__general_users"; // admin filter value
 
@@ -29,20 +30,20 @@ export function SeniorsList({ me, isAdmin, supervisors, onOpen, onAdd, filterSup
 
   return (
     <div className="space-y-4">
-      <PageTitle title={isAdmin ? "Seniors & users" : "My seniors"}
+      <PageTitle kicker={isAdmin ? "Everyone in the programme" : "Looking after"} title={isAdmin ? "Seniors & users" : "My seniors"}
         subtitle={rows ? filtered.length + " shown" : ""}
-        right={<Button onClick={onAdd}>+ Add senior</Button>} />
+        right={<Button onClick={onAdd}><Plus size={15} aria-hidden="true" />Add senior</Button>} />
       <div className="flex gap-2 flex-wrap">
-        <input placeholder="Search by name…" value={query} onChange={(e) => setQuery(e.target.value)} className="flex-1 min-w-[180px] px-3 py-2.5 rounded-lg border border-stone-300 text-sm bg-white" />
+        <input placeholder="Search by name…" value={query} onChange={(e) => setQuery(e.target.value)} className="flex-1 min-w-[180px] px-3 py-2.5 text-sm" />
         {isAdmin && (
-          <select value={filterSupervisor || ""} onChange={(e) => setFilterSupervisor(e.target.value || null)} className="px-3 py-2.5 rounded-lg border border-stone-300 text-sm bg-white">
+          <select value={filterSupervisor || ""} onChange={(e) => setFilterSupervisor(e.target.value || null)} className="px-3 py-2.5 text-sm">
             <option value="">Everyone</option>
             <option value={GENERAL_USERS}>General users (self-registered)</option>
             <option value="unassigned">Unassigned</option>
             {supervisors.map((s) => <option key={s.id} value={s.id}>Care Coach: {s.full_name || s.email}</option>)}
           </select>
         )}
-        <label className="flex items-center gap-2 text-sm text-stone-600 px-1">
+        <label className="flex items-center gap-2 text-sm text-neutral-600 px-1">
           <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} /> Show archived
         </label>
       </div>
@@ -53,20 +54,20 @@ export function SeniorsList({ me, isAdmin, supervisors, onOpen, onAdd, filterSup
       )}
       <div className="grid sm:grid-cols-2 gap-2">
         {filtered.map((r) => (
-          <button key={r.id} onClick={() => onOpen(r.id)} className="text-left rounded-xl border border-stone-200 bg-white p-3.5 hover:border-brand/50 transition">
+          <button key={r.id} onClick={() => onOpen(r.id)} className="text-left rounded-2xl bg-panel p-3.5 hover:bg-brand-soft transition">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <div className="font-medium text-stone-800 truncate">{r.full_name}{r.archived && <span className="text-xs text-stone-400"> · archived</span>}</div>
-                <div className="text-xs text-stone-500 mt-0.5">
+                <div className="font-medium text-neutral-800 truncate">{r.full_name}{r.archived && <span className="text-xs text-neutral-400"> · archived</span>}</div>
+                <div className="text-xs text-neutral-500 mt-0.5">
                   {[r.age && r.age + " yrs", r.gender, r.level].filter(Boolean).join(" · ")}
                 </div>
               </div>
-              <div className="text-right flex-shrink-0">
-                <div className="text-sm font-semibold text-brand">{r.sessions_30d}</div>
-                <div className="text-[10px] text-stone-400 leading-tight">sessions<br />last 30 days</div>
+              <div className="flex flex-col items-center flex-shrink-0 w-16">
+                <div className={"w-11 h-11 rounded-full flex items-center justify-center text-lg font-bold " + STATUS[activityStatus(r.sessions_30d)].circle}>{r.sessions_30d}</div>
+                <div className="text-[9px] font-bold uppercase tracking-wide text-neutral-500 leading-tight text-center mt-1">sessions<br />last 30 days</div>
               </div>
             </div>
-            <div className="text-xs text-stone-500 mt-2 flex justify-between gap-2">
+            <div className="text-xs text-neutral-500 mt-2 flex justify-between gap-2">
               <span>Last session: {r.last_session ? formatDate(r.last_session) : "none yet"}</span>
               {isAdmin && (r.owner_role === "user"
                 ? <span className="truncate text-sky-700">General user</span>
@@ -132,12 +133,12 @@ export function SeniorForm({ initial, isAdmin, supervisors, me, onSaved, onCance
         <div className="grid grid-cols-3 gap-2 mb-4">
           {LEVELS.map((l) => (
             <button key={l} type="button" onClick={() => setF({ ...f, level: l })}
-              className={"rounded-xl border px-3 py-2 text-sm " + (f.level === l ? "border-brand bg-brand-soft text-brand font-medium" : "border-stone-300 text-stone-600")}>{l}</button>
+              className={"rounded-xl border px-3 py-2 text-sm " + (f.level === l ? "border-brand bg-brand-soft text-brand font-medium" : "border-neutral-300 text-neutral-600")}>{l}</button>
           ))}
         </div>
         <div className="grid sm:grid-cols-2 gap-x-4 gap-y-2">
           {CONDITIONS.map((c) => (
-            <label key={c.id} className="flex items-center gap-2.5 text-sm text-stone-700">
+            <label key={c.id} className="flex items-center gap-2.5 text-sm text-neutral-700">
               <input type="checkbox" className="w-4 h-4" checked={f.condition_ids.includes(c.id)} onChange={() => toggleCond(c.id)} />{c.label}
             </label>
           ))}
@@ -158,7 +159,7 @@ export function SeniorForm({ initial, isAdmin, supervisors, me, onSaved, onCance
       )}
 
       <SectionCard>
-        <label className="flex items-start gap-3 text-sm text-stone-700">
+        <label className="flex items-start gap-3 text-sm text-neutral-700">
           <input type="checkbox" className="w-5 h-5 mt-0.5 flex-shrink-0" checked={!!f.consent_given} onChange={set("consent_given")} />
           <span>
             {selfMode ? (
@@ -168,7 +169,7 @@ export function SeniorForm({ initial, isAdmin, supervisors, me, onSaved, onCance
           </>)}
           </span>
         </label>
-        {initial && initial.consent_at && <p className="text-xs text-stone-400 mt-2 ml-8">Recorded {formatDate(initial.consent_at)}</p>}
+        {initial && initial.consent_at && <p className="text-xs text-neutral-400 mt-2 ml-8">Recorded {formatDate(initial.consent_at)}</p>}
       </SectionCard>
 
       <ErrorBox error={error} onClose={() => setError(null)} />
@@ -192,7 +193,7 @@ function LogSessionForm({ dayIndex, days, onSave, onCancel }) {
   return (
     <div className="fixed inset-0 z-30 bg-black/30 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onCancel}>
       <div className="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 space-y-3 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-        <h2 className="font-semibold text-stone-800 text-lg">Log a session</h2>
+        <h2 className="font-semibold text-neutral-800 text-lg">Log a session</h2>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Plan day">
             <select className={inputCls} value={f.day_index} onChange={(e) => setF({ ...f, day_index: Number(e.target.value) })}>
@@ -205,7 +206,7 @@ function LogSessionForm({ dayIndex, days, onSave, onCancel }) {
           <div className="grid grid-cols-3 gap-2">
             {Object.entries(COMPLETION_LABEL).map(([k, v]) => (
               <button key={k} type="button" onClick={() => setF({ ...f, completion: k })}
-                className={"rounded-lg border px-2 py-2 text-sm " + (f.completion === k ? "border-brand bg-brand-soft text-brand font-medium" : "border-stone-300 text-stone-600")}>{v}</button>
+                className={"rounded-lg border px-2 py-2 text-sm " + (f.completion === k ? "border-brand bg-brand-soft text-brand font-medium" : "border-neutral-300 text-neutral-600")}>{v}</button>
             ))}
           </div>
         </Field>
@@ -213,7 +214,7 @@ function LogSessionForm({ dayIndex, days, onSave, onCancel }) {
           <div className="flex flex-wrap gap-1">
             {[...Array(11).keys()].map((n) => (
               <button key={n} type="button" onClick={() => setF({ ...f, pain_score: f.pain_score === n ? "" : n })}
-                className={"w-8 h-8 rounded-md border text-sm " + (f.pain_score === n ? (n >= 5 ? "bg-red-600 text-white border-red-600" : "bg-brand text-white border-brand") : "border-stone-300 text-stone-600")}>{n}</button>
+                className={"w-8 h-8 rounded-md border text-sm " + (f.pain_score === n ? (n >= 5 ? "bg-red-600 text-white border-red-600" : "bg-brand text-white border-brand") : "border-neutral-300 text-neutral-600")}>{n}</button>
             ))}
           </div>
         </Field>
@@ -239,8 +240,8 @@ function SavePlanDialog({ onSave, onCancel }) {
   return (
     <div className="no-print fixed inset-0 z-30 bg-black/30 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onCancel}>
       <div className="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
-        <h2 className="font-semibold text-stone-800 text-lg">Save this plan</h2>
-        <p className="text-sm text-stone-600">A copy of the plan exactly as it is now is added to <span className="font-medium">Saved plans</span> with today's date and your name. Later changes to the draft won't alter it.</p>
+        <h2 className="font-semibold text-neutral-800 text-lg">Save this plan</h2>
+        <p className="text-sm text-neutral-600">A copy of the plan exactly as it is now is added to <span className="font-medium">Saved plans</span> with today's date and your name. Later changes to the draft won't alter it.</p>
         <Field label="Note (optional)" hint="e.g. “After knee review” or “Started walking practice”">
           <input className={inputCls} value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} autoFocus />
         </Field>
@@ -250,7 +251,7 @@ function SavePlanDialog({ onSave, onCancel }) {
           <Button disabled={busy} onClick={async () => {
             setBusy(true); setError(null);
             try { await onSave(note.trim()); } catch (err) { setError(err); setBusy(false); }
-          }}>{busy ? "Saving…" : "💾 Save plan"}</Button>
+          }}>{busy ? "Saving…" : <><Save size={15} aria-hidden="true" />Save plan</>}</Button>
         </div>
       </div>
     </div>
@@ -405,7 +406,7 @@ export function SeniorDetail({ seniorId, me, isAdmin, supervisors, people = [], 
 
   return (
     <div className="space-y-4">
-      <PageTitle title={selfMode ? "My exercise plan" : senior.full_name} onBack={selfMode ? null : onBack}
+      <PageTitle kicker={selfMode ? "Your path to good health" : "Exercise plan for"} title={selfMode ? "My exercise plan" : senior.full_name} onBack={selfMode ? null : onBack}
         subtitle={[selfMode ? senior.full_name : senior.age && senior.age + " yrs", senior.level,
           supervisorName && "Care Coach: " + supervisorName, !selfMode && ownerIsUser && "General user (self-registered)"].filter(Boolean).join(" · ")} />
       <Tabs value={tab} onChange={(t) => { setTab(t); setViewingSaved(null); }} tabs={[
@@ -434,21 +435,21 @@ export function SeniorDetail({ seniorId, me, isAdmin, supervisors, people = [], 
       {tab === "saved" && !viewingSaved && (
         <div className="space-y-2">
           {savedList.length === 0 && (
-            <Notice tone="stone">No saved plans yet. Open “Current plan” and press “💾 Save plan” to keep a dated copy here — for example each time you hand a new plan to {selfMode ? "yourself" : "the senior"}.</Notice>
+            <Notice tone="stone">No saved plans yet. Open “Current plan” and press “Save plan” to keep a dated copy here — for example each time you hand a new plan to {selfMode ? "yourself" : "the senior"}.</Notice>
           )}
           {savedList.map((sp, i) => (
             <button key={sp.id} onClick={() => openSaved(sp.id)} disabled={!!openingId}
-              className="w-full text-left rounded-xl border border-stone-200 bg-white p-3.5 hover:border-brand/50 transition flex justify-between gap-3 items-center">
+              className="w-full text-left rounded-2xl bg-panel p-3.5 hover:bg-brand-soft transition flex justify-between gap-3 items-center">
               <div className="min-w-0">
-                <div className="text-sm font-medium text-stone-800">
+                <div className="text-sm font-medium text-neutral-800">
                   {formatDateTime(sp.savedAt)}
                   {i === 0 && <span className="ml-2 text-[11px] font-medium text-brand bg-brand-soft rounded-full px-2 py-0.5">latest</span>}
-                  {plan && plan.savedAsId === sp.id && <span className="ml-2 text-[11px] text-stone-500">· same as current plan</span>}
+                  {plan && plan.savedAsId === sp.id && <span className="ml-2 text-[11px] text-neutral-500">· same as current plan</span>}
                 </div>
-                <div className="text-xs text-stone-500 mt-0.5">
+                <div className="text-xs text-neutral-500 mt-0.5">
                   {[sp.settings && sp.settings.level, sp.settings && sp.settings.days && sp.settings.days + " days", sp.savedByName && "saved by " + sp.savedByName].filter(Boolean).join(" · ")}
                 </div>
-                {sp.note && <div className="text-sm text-stone-600 mt-1 truncate">“{sp.note}”</div>}
+                {sp.note && <div className="text-sm text-neutral-600 mt-1 truncate">“{sp.note}”</div>}
               </div>
               <span className="text-sm text-brand flex-shrink-0">{openingId === sp.id ? "Opening…" : "Open ›"}</span>
             </button>
@@ -458,19 +459,19 @@ export function SeniorDetail({ seniorId, me, isAdmin, supervisors, people = [], 
 
       {tab === "saved" && viewingSaved && (
         <>
-          <div className="no-print rounded-xl border border-stone-200 bg-stone-50 p-3 space-y-2">
+          <div className="no-print rounded-2xl bg-panel p-3 space-y-2">
             <div className="flex items-start justify-between gap-2 flex-wrap">
               <div>
-                <button onClick={() => setViewingSaved(null)} className="text-sm text-brand font-medium">← All saved plans</button>
-                <div className="text-sm text-stone-700 mt-1">Saved on <span className="font-medium">{formatDateTime(viewingSaved.savedAt)}</span>{viewingSaved.savedByName && <> by {viewingSaved.savedByName}</>}</div>
-                {viewingSaved.note && <div className="text-sm text-stone-600">“{viewingSaved.note}”</div>}
+                <button onClick={() => setViewingSaved(null)} className="inline-flex items-center gap-1 text-sm text-brand font-medium"><ArrowLeft size={15} aria-hidden="true" />All saved plans</button>
+                <div className="text-sm text-neutral-700 mt-1">Saved on <span className="font-medium">{formatDateTime(viewingSaved.savedAt)}</span>{viewingSaved.savedByName && <> by {viewingSaved.savedByName}</>}</div>
+                {viewingSaved.note && <div className="text-sm text-neutral-600">“{viewingSaved.note}”</div>}
               </div>
               <div className="flex gap-2 flex-wrap">
                 <Button variant="outline" disabled={busy} onClick={useAsStartingPoint}>Use as starting point</Button>
                 {isAdmin && <Button variant="danger" onClick={removeSaved}>Delete</Button>}
               </div>
             </div>
-            <p className="text-xs text-stone-500">Saved plans are a record and can't be changed. “Use as starting point” copies this one into the current plan so you can adjust it and save it again as a new entry.</p>
+            <p className="text-xs text-neutral-500">Saved plans are a record and can't be changed. “Use as starting point” copies this one into the current plan so you can adjust it and save it again as a new entry.</p>
           </div>
           <PlanView plan={viewingSaved} setPlan={() => {}} exercises={exercises} senior={senior} supervisorName={supervisorName}
             readOnly printRef={printRef} onExport={() => handleExport(viewingSaved)} />
@@ -480,24 +481,29 @@ export function SeniorDetail({ seniorId, me, isAdmin, supervisors, people = [], 
       {tab === "sessions" && (
         <div className="space-y-3">
           <div className="grid grid-cols-3 gap-2">
-            {[["Sessions done", done.length], ["Last 30 days", done.filter((s) => (Date.now() - new Date(s.session_date)) / 864e5 <= 30).length],
-              ["Missed", sessions.length - done.length]].map(([l, v]) => (
-              <div key={l} className="rounded-xl border border-stone-200 bg-white p-3"><div className="text-xl font-semibold text-stone-800">{v}</div><div className="text-xs text-stone-500">{l}</div></div>
-            ))}
+            {(() => {
+              const last30 = done.filter((s) => (Date.now() - new Date(s.session_date)) / 864e5 <= 30).length;
+              const missed = sessions.length - done.length;
+              return <>
+                <ScoreTile value={done.length} label="Sessions done" statusLabel="" />
+                <ScoreTile value={last30} label="Last 30 days" status={activityStatus(last30)} progress={last30 / ACTIVITY_GOOD} />
+                <ScoreTile value={missed} label="Missed" status={missed > 0 ? "low" : "good"} statusLabel={missed > 0 ? "Follow up" : "None missed"} />
+              </>;
+            })()}
           </div>
-          {plan && <div className="flex justify-end"><Button onClick={() => setLogDay(0)}>+ Log session</Button></div>}
-          {sessions.length === 0 && <Notice tone="stone">No sessions logged yet. Use “✓ Log session” on a plan day after each visit.</Notice>}
+          {plan && <div className="flex justify-end"><Button onClick={() => setLogDay(0)}><Plus size={15} aria-hidden="true" />Log session</Button></div>}
+          {sessions.length === 0 && <Notice tone="stone">No sessions logged yet. Use “Log session” on a plan day after each visit.</Notice>}
           {sessions.map((s) => (
-            <div key={s.id} className="rounded-xl border border-stone-200 bg-white p-3 flex justify-between gap-3">
+            <div key={s.id} className="rounded-2xl bg-panel p-3 flex justify-between gap-3">
               <div className="min-w-0">
-                <div className="text-sm font-medium text-stone-800">{formatDate(s.session_date)} · Day {s.day_index + 1}</div>
-                <div className="text-xs text-stone-500 mt-0.5">
+                <div className="text-sm font-medium text-neutral-800">{formatDate(s.session_date)} · Day {s.day_index + 1}</div>
+                <div className="text-xs text-neutral-500 mt-0.5">
                   <span className={s.completion === "missed" ? "text-red-700" : s.completion === "partial" ? "text-amber-700" : "text-brand"}>{COMPLETION_LABEL[s.completion]}</span>
                   {s.pain_score != null && <> · pain {s.pain_score}/10</>}
                 </div>
-                {s.notes && <div className="text-sm text-stone-600 mt-1">{s.notes}</div>}
+                {s.notes && <div className="text-sm text-neutral-600 mt-1">{s.notes}</div>}
               </div>
-              <button className="text-xs text-stone-400 hover:text-red-600 self-start" onClick={async () => {
+              <button className="text-xs text-neutral-400 hover:text-red-600 self-start" onClick={async () => {
                 if (!window.confirm("Delete this session record?")) return;
                 await api.deleteSession(s.id); setSessions((p) => p.filter((x) => x.id !== s.id));
               }}>Delete</button>
@@ -512,7 +518,7 @@ export function SeniorDetail({ seniorId, me, isAdmin, supervisors, people = [], 
             onSaved={(s) => { setSenior(s); setBuilderSettings((b) => ({ ...b, level: s.level, activeConditionIds: s.condition_ids })); setTab("plan"); }}
             onCancel={() => setTab("plan")} />
           {selfMode ? (
-            <p className="text-xs text-stone-500">To delete your profile and all your data, go to Account → Delete my account.</p>
+            <p className="text-xs text-neutral-500">To delete your profile and all your data, go to Account → Delete my account.</p>
           ) : (
           <SectionCard title="Archive or delete">
             <div className="flex gap-2 flex-wrap">
@@ -526,7 +532,7 @@ export function SeniorDetail({ seniorId, me, isAdmin, supervisors, people = [], 
                 }}>Delete permanently</Button>
               )}
             </div>
-            {!isAdmin && <p className="text-xs text-stone-500 mt-2">If a senior asks for their data to be deleted, ask your admin — only admins can delete records.</p>}
+            {!isAdmin && <p className="text-xs text-neutral-500 mt-2">If a senior asks for their data to be deleted, ask your admin — only admins can delete records.</p>}
           </SectionCard>
           )}
         </>
