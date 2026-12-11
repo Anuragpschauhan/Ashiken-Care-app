@@ -91,12 +91,12 @@ def arrow(x, y, ang):
     p1 = (x - L*math.cos(a-0.5), y - L*math.sin(a-0.5)); p2 = (x - L*math.cos(a+0.5), y - L*math.sin(a+0.5))
     return ln([p1, (x, y), p2], ACC, 2.4)
 
-def svg(body, bgx=110):
+def svg(body, bgx=110, floor=True):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 220 128" width="440" height="256">'
             f'<rect y="-8" width="220" height="128" fill="#FFFFFF"/>'
             f'<circle cx="{bgx}" cy="64" r="50" fill="#E3F3F5"/>'
             f'<circle cx="{bgx+52}" cy="30" r="9" fill="#FEF3E2"/>'
-            f'<rect x="14" y="{FLOOR}" width="192" height="3" rx="1.5" fill="#E6E6E6"/>' + body + '</svg>')
+            + (f'<rect x="14" y="{FLOOR}" width="192" height="3" rx="1.5" fill="#E6E6E6"/>' if floor else "") + body + '</svg>')
 
 P = {}
 # 1 Standing squat: chair behind, sitting back, arms reaching forward
@@ -150,6 +150,42 @@ P["back-extension-superman"] = svg(mat(22, 200) + figure(dict(
     hip=(98, 98), bk=(72, 94), ba=(46, 88), bt=(40, 82), fk=(72, 96), fa=(46, 92), ft=(40, 86),
     sh=(132, 92), be=(150, 86), bw=(168, 80), fe=(152, 84), fw=(172, 76), head=(144, 80)), face=(1, -0.3))
     + arc("M44,70 Q40,62 46,56") + arrow(46, 56, -60) + arc("M176,62 Q182,56 178,50") + arrow(178, 50, -110))
+
+# --- App chooser cards (#apps) ---
+# Proactive Care: a longitudinal health profile card with the senior's bust and a trend line
+def proactive():
+    s = '<rect x="34" y="10" width="152" height="96" rx="10" fill="#FFFFFF" stroke="#D5ECEF" stroke-width="2"/>'
+    s += '<rect x="34" y="10" width="152" height="16" rx="8" fill="#E3F3F5"/><rect x="34" y="18" width="152" height="8" fill="#E3F3F5"/>'
+    s += dot(44, 18, 2.4, ACC) + dot(52, 18, 2.4, "#BFE3E8") + dot(60, 18, 2.4, "#BFE3E8")
+    s += '<clipPath id="av"><circle cx="66" cy="56" r="22"/></clipPath><circle cx="66" cy="56" r="22" fill="#E3F3F5"/><g clip-path="url(#av)">'
+    s += ln([(66, 72), (66, 90)], SHIRT, 24) + head((66, 54), (1, 0.15)) + '</g>'
+    s += '<rect x="42" y="86" width="48" height="12" rx="6" fill="#E3F3F5"/>'
+    for k, w in enumerate((48, 40, 52)):
+        s += f'<rect x="98" y="{36+k*9}" width="{w}" height="4" rx="2" fill="{"#2F4858" if k == 0 else "#D5D5D5"}"/>'
+    s += ln([(98, 92), (112, 92), (118, 80), (126, 100), (132, 86), (142, 86), (150, 76), (160, 82), (172, 70)], SHIRT, 2.6)
+    for x, y in ((112, 92), (142, 86), (172, 70)):
+        s += dot(x, y, 3, ACC)
+    s += f'<path d="M168,36 a6,6 0 0 1 10,-2 a6,6 0 0 1 10,2 q0,8 -10,14 q-10,-6 -10,-14z" fill="{ACC}" transform="translate(-6,0)"/>'
+    return s
+P["app-proactive-care"] = svg(proactive(), floor=False)
+
+# Thali: a steel plate from above with katoris, rice, roti and salad
+def thali():
+    cx, cy = 110, 58
+    s = dot(cx, cy+3, 50, "#D9DEE0") + dot(cx, cy, 50, "#E9EDEE") + dot(cx, cy, 43, "#F5F7F7")
+    for (x, y, fill) in ((86, 30, "#F2C14E"), (110, 24, "#7FB069"), (134, 30, "#C8553D"), (148, 52, "#FFFFFF")):
+        s += dot(x, y+1.5, 11.5, "#C9CFD1") + dot(x, y, 11.5, "#E1E6E7") + dot(x, y, 8.5, fill)
+    s += dot(134, 28, 1.4, "#F6D7A7") + dot(84, 28, 1.6, "#FFE08A") + dot(108, 22, 1.4, "#A9D18E") + dot(113, 26, 1.2, "#A9D18E")
+    for (x, y) in ((76, 64), (82, 72)):  # rotis
+        s += dot(x, y, 15, "#E8C690") + dot(x-4, y-3, 1.6, "#B9824A") + dot(x+5, y+2, 1.4, "#B9824A") + dot(x+1, y+7, 1.2, "#B9824A")
+    s += f'<ellipse cx="{cx+18}" cy="{cy+18}" rx="18" ry="12" fill="#FFFFFF" stroke="#ECECEC" stroke-width="1.5"/>'  # rice
+    s += dot(cx+12, cy+16, 1.2, "#E5E5E5") + dot(cx+20, cy+20, 1.2, "#E5E5E5") + dot(cx+25, cy+14, 1.2, "#E5E5E5")
+    s += dot(108, 52, 6, "#9BCB6B") + dot(108, 52, 4.2, "#C9E4A6") + dot(100, 58, 5, "#E85D4A") + dot(100, 58, 3.4, "#F28B7A")  # salad
+    s += f'<path d="M96,48 l7,-3" stroke="#F8A424" stroke-width="3" stroke-linecap="round"/>'
+    s += f'<path d="M166,90 q10,-14 24,-14" fill="none" stroke="{ACC}" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 5"/>'
+    s += ln([(170, 24), (176, 30), (188, 16)], SHIRT, 3)  # tick
+    return s
+P["app-thali"] = svg(thali(), floor=False)
 
 os.makedirs(OUT, exist_ok=True)
 for k, v in P.items():

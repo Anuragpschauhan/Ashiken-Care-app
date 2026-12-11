@@ -40,7 +40,7 @@ const NAV_LINKS = [
 /* ---------- small building blocks ---------- */
 
 // Fades/slides children in the first time they scroll into view.
-function Reveal({ children, className = "", delay = 0, as: Tag = "div" }) {
+export function Reveal({ children, className = "", delay = 0, as: Tag = "div" }) {
   const ref = useRef(null);
   const [shown, setShown] = useState(false);
   useEffect(() => {
@@ -90,7 +90,7 @@ function useCountUp(target, run, ms = 1400) {
   return v;
 }
 
-function Kicker({ children, className = "" }) {
+export function Kicker({ children, className = "" }) {
   return <div className={"text-xs font-bold tracking-[0.18em] uppercase text-accent-deep " + className}>{children}</div>;
 }
 
@@ -143,7 +143,7 @@ function ScoreRing({ value, label, status, run, size = 112, delay = 0 }) {
   );
 }
 
-function Blob({ className, style }) {
+export function Blob({ className, style }) {
   return <div aria-hidden="true" style={style} className={"absolute rounded-full pointer-events-none " + className} />;
 }
 
