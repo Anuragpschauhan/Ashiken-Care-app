@@ -41,3 +41,38 @@ body { background: #ffffff; padding-bottom: env(safe-area-inset-bottom); }
   a.video-link, .print-only a { color: #0E7C89 !important; text-decoration: underline !important; }
   .avoid-break { break-inside: avoid; page-break-inside: avoid; }
 }
+
+/* ---------- Marketing landing page (src/screens/Landing.jsx) ---------- */
+html { scroll-behavior: smooth; }
+.lp-reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); }
+.lp-reveal.lp-in { opacity: 1; transform: none; }
+.lp-gradient-text { background: linear-gradient(90deg, #0E7C89, #149CAC 40%, #0B6570 70%, #0E7C89); -webkit-background-clip: text; background-clip: text; color: transparent; background-size: 200% auto; animation: lp-hue 6s ease-in-out infinite alternate; }
+@keyframes lp-hue { to { background-position: 100% center; } }
+.lp-float { animation: lp-float 9s ease-in-out infinite; }
+.lp-float-slow { animation: lp-float 14s ease-in-out infinite reverse; }
+@keyframes lp-float { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(18px,-22px) scale(1.06); } }
+.lp-pulse { animation: lp-pulse 2.2s ease-in-out infinite; }
+@keyframes lp-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+.lp-orbit { animation: lp-spin 1.1s linear infinite; }
+.lp-orbit-rev { animation: lp-spin 1.6s linear infinite reverse; }
+@keyframes lp-spin { to { transform: rotate(360deg); } }
+.lp-slide { animation: lp-slide .55s cubic-bezier(.2,.8,.2,1); }
+@keyframes lp-slide { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+.lp-shimmer { background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.75) 50%, transparent 70%); background-size: 250% 100%; animation: lp-shimmer 2.4s linear infinite; }
+@keyframes lp-shimmer { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+.lp-shine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%); transform: translateX(-120%); transition: transform .7s; }
+.lp-shine:hover::after { transform: translateX(120%); }
+.lp-navlink { position: relative; }
+.lp-navlink::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 2px; border-radius: 2px; background: #F8A424; transform: scaleX(0); transition: transform .25s; }
+.lp-navlink:hover::after { transform: scaleX(1); }
+.lp-card { transition: transform .35s cubic-bezier(.2,.8,.2,1), background-color .2s; }
+.lp-card:hover { transform: translateY(-6px); }
+.lp-marquee { animation: lp-marquee 40s linear infinite; }
+.lp-marquee:hover { animation-play-state: paused; }
+@keyframes lp-marquee { to { transform: translateX(-50%); } }
+.lp-mask-x { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .lp-reveal { opacity: 1; transform: none; transition: none; }
+  .lp-float, .lp-float-slow, .lp-pulse, .lp-orbit, .lp-orbit-rev, .lp-slide, .lp-shimmer, .lp-marquee, .lp-gradient-text { animation: none; }
+}

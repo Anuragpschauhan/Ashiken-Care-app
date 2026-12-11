@@ -4,6 +4,7 @@ import * as api from "./lib/api.js";
 import { isNative, handleBackOverride } from "./lib/platform.js";
 import { Spinner, ErrorBox, PageTitle, Notice, roleLabel, BrandShapes } from "./components/ui.jsx";
 import { LoginScreen, PendingScreen, SetNewPasswordScreen, NotConfiguredScreen } from "./screens/Auth.jsx";
+import { LandingScreen } from "./screens/Landing.jsx";
 import { SeniorsList, SeniorForm, SeniorDetail } from "./screens/Seniors.jsx";
 import { LibraryScreen, LevelsScreen } from "./screens/Library.jsx";
 import { TeamScreen, ReportsScreen, AccountScreen } from "./screens/Admin.jsx";
@@ -41,6 +42,13 @@ function AuthedApp() {
   const [recovering, setRecovering] = useState(false);
   const [me, setMe] = useState(null);
   const [error, setError] = useState(null);
+  const [hash, setHash] = useState(() => window.location.hash);
+
+  useEffect(() => {
+    const on = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
 
   useEffect(() => {
     api.getSession().then(setSession);
@@ -58,7 +66,14 @@ function AuthedApp() {
 
   if (session === undefined) return <Spinner />;
   if (recovering && session) return <SetNewPasswordScreen onDone={() => setRecovering(false)} />;
-  if (!session) return <LoginScreen />;
+  if (!session) {
+    // The marketing page is the front door on the web; "Log in" opens the sign-in
+    // screen at #login. The Android app goes straight to sign-in.
+    if (isNative() || hash === "#login") {
+      return <LoginScreen onHome={isNative() ? null : () => { window.location.hash = ""; window.scrollTo(0, 0); }} />;
+    }
+    return <LandingScreen onLogin={() => { window.location.hash = "login"; window.scrollTo(0, 0); }} />;
+  }
   if (error) return <div className="p-6"><ErrorBox error={error} /></div>;
   if (!me) return <Spinner label="Loading your account…" />;
   if (me.status !== "active") {

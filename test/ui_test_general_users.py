@@ -21,7 +21,7 @@ with sync_playwright() as p:
         return pg
 
     # 1. Landing screen: two options + explainer line
-    pg = newpage(); pg.goto(BASE); pg.wait_for_selector("text=I'm a general user")
+    pg = newpage(); pg.goto(BASE + "#login"); pg.wait_for_selector("text=I'm a general user")
     check(pg.locator("text=I'm a Care Coach").count() == 1, "landing shows both options: general user / Care Coach")
     check(pg.locator("text=General users can sign up and start right away").count() == 1, "explainer line shown below the options")
     pg.screenshot(path=OUT + "/g01_landing.png")
@@ -57,7 +57,7 @@ with sync_playwright() as p:
     check(pg.locator("text=Priya Sharma").count() >= 1 and pg.locator("text=Kamla Devi").count() == 0, "general user sees only their own profile")
 
     # 4. New Care Coach sign-up waits for approval
-    pg = newpage(); pg.goto(BASE); pg.click("text=I'm a Care Coach"); pg.wait_for_selector("h1:has-text('Create a Care Coach account')")
+    pg = newpage(); pg.goto(BASE + "#login"); pg.click("text=I'm a Care Coach"); pg.wait_for_selector("h1:has-text('Create a Care Coach account')")
     pg.fill("input[autocomplete=name]", "Kiran Coach"); pg.fill("input[type=email]", "kiran@ashiken.org"); pg.fill("input[type=password]", "password123")
     pg.click("button:has-text('Create account')"); pg.wait_for_selector("text=Waiting for approval")
     check(True, "new Care Coach sees 'Waiting for approval'")

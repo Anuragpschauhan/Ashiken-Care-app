@@ -5,10 +5,17 @@ import { BrandShapes, Button, ErrorBox, Field, inputCls, Notice } from "../compo
 
 const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL || "";
 
-function Shell({ children }) {
+// onHome: when given, shows a "Back to home" link to the marketing page.
+function Shell({ children, onHome = null }) {
   return (
     <div className="relative min-h-screen flex items-center justify-center px-4 py-10 safe-top overflow-hidden">
       <BrandShapes />
+      {onHome && (
+        <button type="button" onClick={onHome}
+          className="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full bg-white/90 ring-1 ring-black/5 shadow-sm text-sm font-medium text-brand hover:bg-brand-tint">
+          <ArrowLeft size={15} aria-hidden="true" /> Back to home
+        </button>
+      )}
       <div className="relative z-10 w-full max-w-sm">
         <div className="flex flex-col items-center text-center mb-6">
           <img src="brand/ashiken-logo.png" alt="Ashiken — Blessing of Good Health" className="w-48 h-auto" />
@@ -35,7 +42,7 @@ const ACCOUNT_TYPES = {
   },
 };
 
-export function LoginScreen() {
+export function LoginScreen({ onHome = null } = {}) {
   // mode: "choose" (two options) | "signin" | "signup" | "forgot"
   const [mode, setMode] = useState("choose");
   const [accountType, setAccountType] = useState("user");
@@ -66,7 +73,7 @@ export function LoginScreen() {
 
   if (mode === "choose") {
     return (
-      <Shell>
+      <Shell onHome={onHome}>
         <div className="space-y-3">
           {Object.entries(ACCOUNT_TYPES).map(([id, t]) => (
             <button key={id} onClick={() => { setAccountType(id); go("signup"); }}
@@ -88,7 +95,7 @@ export function LoginScreen() {
   }
 
   return (
-    <Shell>
+    <Shell onHome={onHome}>
       <form onSubmit={submit} className="rounded-3xl bg-panel p-5 space-y-3">
         <h1 className="font-semibold text-neutral-800 text-lg">
           {mode === "signin" ? "Sign in" : mode === "signup" ? ACCOUNT_TYPES[accountType].signupTitle : "Reset password"}
