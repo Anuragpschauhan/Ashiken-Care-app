@@ -5,7 +5,7 @@ import { BrandShapes, Button, ErrorBox, Field, inputCls, Notice } from "../compo
 
 const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL || "";
 
-// onHome: when given, shows a "Back to home" link to the marketing page.
+// onHome: when given, shows an "All apps" link back to the app chooser (#apps).
 function Shell({ children, onHome = null }) {
   return (
     <div className="relative min-h-screen flex items-center justify-center px-4 py-10 safe-top overflow-hidden">
@@ -13,7 +13,7 @@ function Shell({ children, onHome = null }) {
       {onHome && (
         <button type="button" onClick={onHome}
           className="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full bg-white/90 ring-1 ring-black/5 shadow-sm text-sm font-medium text-brand hover:bg-brand-tint">
-          <ArrowLeft size={15} aria-hidden="true" /> Back to home
+          <ArrowLeft size={15} aria-hidden="true" /> All apps
         </button>
       )}
       <div className="relative z-10 w-full max-w-sm">

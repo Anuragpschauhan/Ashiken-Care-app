@@ -5,6 +5,7 @@ import { isNative, handleBackOverride } from "./lib/platform.js";
 import { Spinner, ErrorBox, PageTitle, Notice, roleLabel, BrandShapes } from "./components/ui.jsx";
 import { LoginScreen, PendingScreen, SetNewPasswordScreen, NotConfiguredScreen } from "./screens/Auth.jsx";
 import { LandingScreen } from "./screens/Landing.jsx";
+import { AppHubScreen, ComingSoonScreen, APPS } from "./screens/AppHub.jsx";
 import { SeniorsList, SeniorForm, SeniorDetail } from "./screens/Seniors.jsx";
 import { LibraryScreen, LevelsScreen } from "./screens/Library.jsx";
 import { TeamScreen, ReportsScreen, AccountScreen } from "./screens/Admin.jsx";
@@ -67,12 +68,21 @@ function AuthedApp() {
   if (session === undefined) return <Spinner />;
   if (recovering && session) return <SetNewPasswordScreen onDone={() => setRecovering(false)} />;
   if (!session) {
-    // The marketing page is the front door on the web; "Log in" opens the sign-in
-    // screen at #login. The Android app goes straight to sign-in.
+    // The marketing page is the front door on the web; its "Log in" buttons open the
+    // app chooser at #apps, where Ashiken Care opens the sign-in screen at #login.
+    // The Android app goes straight to sign-in.
+    const goto = (h) => { window.location.hash = h; window.scrollTo(0, 0); };
     if (isNative() || hash === "#login") {
-      return <LoginScreen onHome={isNative() ? null : () => { window.location.hash = ""; window.scrollTo(0, 0); }} />;
+      return <LoginScreen onHome={isNative() ? null : () => goto("apps")} />;
     }
-    return <LandingScreen onLogin={() => { window.location.hash = "login"; window.scrollTo(0, 0); }} />;
+    if (hash === "#apps") {
+      return <AppHubScreen onHome={() => goto("")} onOpenCare={() => goto("login")} onOpenApp={(id) => goto("apps/" + id)} />;
+    }
+    const placeholder = APPS.find((a) => !a.live && hash === "#apps/" + a.id);
+    if (placeholder) {
+      return <ComingSoonScreen appId={placeholder.id} onBack={() => goto("apps")} onOpenCare={() => goto("login")} />;
+    }
+    return <LandingScreen onLogin={() => goto("apps")} />;
   }
   if (error) return <div className="p-6"><ErrorBox error={error} /></div>;
   if (!me) return <Spinner label="Loading your account…" />;
